@@ -519,10 +519,7 @@ const TvDetails = ({ tvId: tvIdProp }) => {
               <div className="mt-4 flex items-start gap-3 bg-white/[0.04] border border-white/[0.08] rounded-2xl p-4">
                 <FaInfoCircle className="text-vanta text-lg shrink-0 mt-0.5" />
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  Server pemutar dikelola pihak ketiga dan bisa menampilkan iklan. Untuk menonton lebih nyaman, gunakan{' '}
-                  <a href="https://ublockorigin.com" target="_blank" rel="noopener noreferrer" className="text-white font-medium underline underline-offset-2">
-                    uBlock Origin
-                  </a>.
+                  Pemblokir pop-up &amp; pengalihan otomatis aktif di pemutar ini. Jika iklan bawaan server masih muncul atau video gagal diputar, coba ganti ke server lain (Server 2 / 3 / 4).
                 </p>
               </div>
             </motion.div>

@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
-import { BiArrowBack, BiFullscreen, BiServer } from 'react-icons/bi';
+import { BiArrowBack, BiFullscreen, BiServer, BiShield } from 'react-icons/bi';
 
-/** Bingkai pemutar: judul, layar penuh, dan pilihan server. */
+/** Bingkai pemutar: judul, layar penuh, perisai pop-up opsional, dan pilihan server. */
 export default function PlayerFrame({ title, sources, sourceIdx, onSource, onClose, iframeSrc, iframeTitle, ready }) {
   const boxRef = useRef(null);
   const [loadedSrc, setLoadedSrc] = useState('');
+  const [shield, setShield] = useState(false);
   const loaded = loadedSrc === iframeSrc;
   const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled;
 
@@ -19,6 +20,19 @@ export default function PlayerFrame({ title, sources, sourceIdx, onSource, onClo
           </button>
         )}
         <p className="flex-1 min-w-0 truncate text-[15px] font-medium text-white pl-1">{title}</p>
+        <button
+          onClick={() => {
+            setLoadedSrc('');
+            setShield((s) => !s);
+          }}
+          aria-pressed={shield}
+          aria-label={shield ? 'Matikan perisai pop-up ketat' : 'Aktifkan perisai pop-up ketat'}
+          title={shield ? 'Perisai ketat aktif (klik untuk matikan jika video gagal dimuat)' : 'Aktifkan perisai pop-up ketat (mode sandbox)'}
+          className={`v-press h-9 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-medium transition-colors ${shield ? 'bg-vanta text-vanta-ink' : 'text-gray-300 hover:bg-white/10'}`}
+        >
+          <BiShield className="text-[17px]" />
+          <span className="hidden sm:inline">{shield ? 'Perisai Aktif' : 'Perisai'}</span>
+        </button>
         {canFullscreen && (
           <button
             onClick={() => boxRef.current?.requestFullscreen?.()}
@@ -38,15 +52,16 @@ export default function PlayerFrame({ title, sources, sourceIdx, onSource, onClo
         )}
         {ready && (
           <iframe
-            key={iframeSrc}
+            key={`${iframeSrc}-${shield ? 'sb' : 'std'}`}
             src={iframeSrc}
             title={iframeTitle}
             onLoad={() => setLoadedSrc(iframeSrc)}
+            sandbox={shield ? 'allow-scripts allow-same-origin allow-forms allow-presentation' : undefined}
             allow="fullscreen *; picture-in-picture *; autoplay *; encrypted-media *; screen-wake-lock *;"
             allowFullScreen
             webkitallowfullscreen="true"
             mozallowfullscreen="true"
-            referrerPolicy="origin"
+            referrerPolicy="no-referrer"
             className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
