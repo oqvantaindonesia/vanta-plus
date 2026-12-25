@@ -10,7 +10,7 @@ import {
   sendPasswordResetEmail,
   updateProfile 
 } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 
 // Kunci Turnstile milik situsmu sendiri (Cloudflare). Kosong = captcha tidak ditampilkan.
 const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
@@ -34,16 +34,70 @@ const getFirebaseError = (err) => {
 };
 
 // Upsert user profile in Firestore (merge so existing data is not overwritten)
-const saveUserToFirestore = async (user) => {
+const saveUserToFirestore = async (user, isNewSignup = false) => {
   const ref = doc(db, 'users', user.uid);
-  await setDoc(ref, {
+  const baseData = {
     uid: user.uid,
     displayName: user.displayName || null,
     email: user.email,
     photoURL: user.photoURL || null,
     emailVerified: user.emailVerified || false,
     lastLoginAt: serverTimestamp(),
-  }, { merge: true });
+  };
+
+  if (isNewSignup) {
+    let isFirst = false;
+    try {
+      const markerRef = doc(db, 'meta', 'firstMember');
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(markerRef);
+        if (!snap.exists()) {
+          tx.set(markerRef, { uid: user.uid, email: user.email, claimedAt: serverTimestamp() });
+          isFirst = true;
+        }
+      });
+    } catch {
+      // Fallback jika Firestore rules /meta/firstMember belum di-publish
+      try {
+        if (!localStorage.getItem('vanta_first_member_claimed')) {
+          localStorage.setItem('vanta_first_member_claimed', user.uid);
+          isFirst = true;
+        }
+      } catch { /* abaikan */ }
+    }
+
+    if (isFirst) {
+      baseData.plan = 'Member Ultra';
+      baseData.tier = 'ultra';
+      baseData.credit = 'Sampai Kiamat';
+      baseData.isFirstMember = true;
+      try {
+        localStorage.setItem('vanta_membership', JSON.stringify({
+          uid: user.uid,
+          plan: 'Member Ultra',
+          tier: 'ultra',
+          credit: 'Sampai Kiamat',
+        }));
+      } catch { /* abaikan */ }
+    }
+  } else {
+    try {
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.tier === 'ultra') {
+          localStorage.setItem('vanta_membership', JSON.stringify({
+            uid: user.uid,
+            plan: d.plan || 'Member Ultra',
+            tier: 'ultra',
+            credit: d.credit || 'Sampai Kiamat',
+          }));
+        }
+      }
+    } catch { /* abaikan */ }
+  }
+
+  await setDoc(ref, baseData, { merge: true });
 };
 
 export default function AuthModal({ isOpen, onClose }) {
@@ -132,7 +186,7 @@ export default function AuthModal({ isOpen, onClose }) {
         // Akun langsung aktif: tanpa verifikasi email
         const { user } = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(user, { displayName: name }).catch(console.error);
-        saveUserToFirestore(user).catch(console.error);
+        await saveUserToFirestore(user, true).catch(console.error);
         window.dispatchEvent(new Event('vanta-user-updated'));
       }
       onClose();

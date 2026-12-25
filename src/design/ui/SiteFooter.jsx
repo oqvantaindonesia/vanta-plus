@@ -8,12 +8,7 @@ export default function SiteFooter() {
           <LogoMark className="w-7" shine={false} />
           <LogoWord className="w-20" />
         </div>
-        <p>
-          © {new Date().getFullYear()} Vanta+ · Data dari{' '}
-          <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white underline underline-offset-2 transition-colors">
-            TMDB
-          </a>
-        </p>
+        <p>© {new Date().getFullYear()} Vanta+ by OQVANTA</p>
       </div>
     </footer>
   );

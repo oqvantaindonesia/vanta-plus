@@ -3,12 +3,13 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 import { FaCrown } from 'react-icons/fa';
 import {
   BiSolidUserRectangle, BiSolidBookmark, BiSolidTime, BiSolidCog, BiSolidHelpCircle, BiSolidInfoCircle,
   BiChevronRight, BiLogOut,
 } from 'react-icons/bi';
-import { auth } from '../../firebase';
+import { auth, db } from '../../firebase';
 import SEO from '../../pages/Home/SEO';
 import { LogoMark, LogoWord } from '../ui/Logo';
 import { useReduceMotionPref } from '../ui/motionPref';
@@ -26,30 +27,77 @@ const Switch = ({ on, onChange, label }) => (
 );
 Switch.propTypes = { on: PropTypes.bool, onChange: PropTypes.func, label: PropTypes.string };
 
+const getCachedMembership = (uid) => {
+  if (!uid) return null;
+  try {
+    const raw = JSON.parse(localStorage.getItem('vanta_membership'));
+    return raw && raw.uid === uid ? raw : null;
+  } catch {
+    return null;
+  }
+};
+
 export default function ProfilePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => auth.currentUser);
+  const [membership, setMembership] = useState(() => getCachedMembership(auth.currentUser?.uid));
   const [, refresh] = useState(0);
   const [open, setOpen] = useState(null);
   const [reduce, setReduce] = useReduceMotionPref();
 
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => onAuthStateChanged(auth, (u) => {
+    setUser(u);
+    setMembership(getCachedMembership(u?.uid));
+  }), []);
 
-  // Nama baru tersimpan sesaat setelah daftar — segarkan tampilannya
   useEffect(() => {
-    const onUpdate = () => refresh(n => n + 1);
+    if (!user?.uid) return;
+    let cancelled = false;
+    getDoc(doc(db, 'users', user.uid))
+      .then((snap) => {
+        if (cancelled || !snap.exists()) return;
+        const d = snap.data();
+        if (d.tier === 'ultra') {
+          const next = {
+            uid: user.uid,
+            plan: d.plan || 'Member Ultra',
+            tier: 'ultra',
+            credit: d.credit || 'Sampai Kiamat',
+          };
+          setMembership(next);
+          try { localStorage.setItem('vanta_membership', JSON.stringify(next)); } catch { /* abaikan */ }
+        }
+      })
+      .catch(() => { /* abaikan */ });
+    return () => { cancelled = true; };
+  }, [user?.uid]);
+
+  // Nama atau status membership baru tersimpan sesaat setelah daftar — segarkan tampilannya
+  useEffect(() => {
+    const onUpdate = () => {
+      const current = auth.currentUser;
+      setMembership(getCachedMembership(current?.uid));
+      refresh(n => n + 1);
+    };
     window.addEventListener('vanta-user-updated', onUpdate);
     return () => window.removeEventListener('vanta-user-updated', onUpdate);
   }, []);
 
   const askLogin = () => window.dispatchEvent(new Event('openAuthModal'));
   const name = user ? (user.displayName || user.email?.split('@')[0]) : 'Tamu';
+  const isUltra = !!user && membership?.tier === 'ultra';
 
   const items = [
     { id: 'profile', icon: BiSolidUserRectangle, label: 'Profil Saya', body: user ? (
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
         <dt className="text-gray-400">Nama</dt><dd className="text-white break-words">{name}</dd>
         <dt className="text-gray-400">Email</dt><dd className="text-white break-all">{user.email}</dd>
+        {isUltra && (
+          <>
+            <dt className="text-gray-400">Status</dt><dd className="text-vanta-gold font-semibold">Member Ultra</dd>
+            <dt className="text-gray-400">Credit</dt><dd className="text-white font-semibold">Sampai Kiamat</dd>
+          </>
+        )}
       </dl>
     ) : <p>Masuk dulu untuk melihat profilmu.</p> },
     { id: 'list', icon: BiSolidBookmark, label: 'Daftar Saya', to: '/watchlist' },
@@ -69,7 +117,7 @@ export default function ProfilePage() {
     { id: 'about', icon: BiSolidInfoCircle, label: 'Tentang Vanta+', body: (
       <div>
         <LogoWord className="w-24 mb-3" />
-        <p>Streaming Movie Product by OQVANTA. Data film dan serial dari TMDB; aplikasi ini tidak didukung atau disertifikasi oleh TMDB.</p>
+        <p>Streaming Movie Product by OQVANTA.</p>
       </div>
     ) },
   ];
@@ -79,13 +127,19 @@ export default function ProfilePage() {
       <SEO title="Profil" />
       <div className="max-w-md mx-auto">
         <div className="v-rise flex flex-col items-center text-center">
-          <div className="w-24 h-24 rounded-full bg-vanta-card border border-white/15 flex items-center justify-center overflow-hidden">
+          <div className={`w-24 h-24 rounded-full bg-vanta-card flex items-center justify-center overflow-hidden ${isUltra ? 'border-2 border-vanta-gold shadow-[0_0_28px_rgba(245,196,81,0.35)]' : 'border border-white/15'}`}>
             {user?.photoURL
               ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
               : <LogoMark className="w-12" />}
           </div>
           <h1 className="mt-4 text-2xl font-bold break-words max-w-full">{name}</h1>
-          <p className="mt-1 text-sm text-gray-300">{user ? 'Anggota Vanta+' : 'Masuk untuk menyimpan tontonanmu'}</p>
+          {isUltra ? (
+            <span className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-vanta-gold/15 border border-vanta-gold/40 text-xs font-bold text-vanta-gold tracking-wide uppercase">
+              <FaCrown className="text-xs" /> Member Ultra
+            </span>
+          ) : (
+            <p className="mt-1 text-sm text-gray-300">{user ? 'Anggota Vanta+' : 'Masuk untuk menyimpan tontonanmu'}</p>
+          )}
           {!user && (
             <button onClick={askLogin} className="v-press mt-5 h-[52px] px-10 rounded-2xl bg-vanta hover:bg-white text-vanta-ink font-bold">
               Masuk atau Daftar
@@ -93,13 +147,15 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <div style={{ '--i': 1 }} className="v-rise mt-7 flex items-center gap-4 rounded-2xl border border-vanta-gold/25 bg-gradient-to-r from-vanta-gold/15 to-vanta-gold/[0.04] px-4 py-4">
+        <div style={{ '--i': 1 }} className={`v-rise mt-7 flex items-center gap-4 rounded-2xl border px-4 py-4 ${isUltra ? 'border-vanta-gold/50 bg-gradient-to-r from-vanta-gold/25 via-vanta-gold/10 to-vanta-gold/[0.04] shadow-[0_12px_36px_rgba(245,196,81,0.12)]' : 'border-vanta-gold/25 bg-gradient-to-r from-vanta-gold/15 to-vanta-gold/[0.04]'}`}>
           <FaCrown className="text-3xl text-vanta-gold shrink-0" />
-          <div className="flex-1">
-            <p className="font-bold">Premium</p>
-            <p className="text-sm text-gray-300">Akses semua fitur premium</p>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold">{isUltra ? 'Member Ultra' : 'Premium'}</p>
+            <p className="text-sm text-gray-300">{isUltra ? 'Credit: Sampai Kiamat' : 'Akses semua fitur premium'}</p>
           </div>
-          <span className="text-xs font-medium text-vanta-gold">Segera hadir</span>
+          <span className={`text-xs font-semibold shrink-0 ${isUltra ? 'px-2.5 py-1 rounded-full bg-vanta-gold text-vanta-ink' : 'text-vanta-gold'}`}>
+            {isUltra ? 'AKTIF' : 'Segera hadir'}
+          </span>
         </div>
 
         <ul className="mt-5">
@@ -135,7 +191,10 @@ export default function ProfilePage() {
           {user && (
             <li>
               <button
-                onClick={() => signOut(auth).catch(err => console.error('Logout error:', err))}
+                onClick={() => {
+                  try { localStorage.removeItem('vanta_membership'); } catch { /* abaikan */ }
+                  signOut(auth).catch(err => console.error('Logout error:', err));
+                }}
                 className="w-full min-h-[54px] flex items-center gap-4 px-2 rounded-xl text-left text-red-300 hover:bg-red-500/10 transition-colors duration-200"
               >
                 <BiLogOut className="text-2xl" /> Keluar
