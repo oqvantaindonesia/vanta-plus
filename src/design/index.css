@@ -1,0 +1,199 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+:root {
+  --motion-fast: 160ms;
+  --motion-base: 220ms;
+  --motion-slow: 300ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-fast {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+.motion-base {
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+.motion-slow {
+  transition-duration: var(--motion-slow);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+
+html, body {
+  background-color: #05060b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100vh;
+}
+.fade-in {
+    animation: fadeIn 0.2s ease-out forwards;
+    will-change: transform, opacity;
+  }
+
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* Add this to your CSS file */
+@media (max-width: 640px) {
+  .genre-item {
+    white-space: nowrap; /* Prevent wrapping on small screens */
+  }
+}
+
+@media (min-width: 640px) {
+  .genre-item {
+    white-space: normal; /* Allow wrapping on larger screens */
+  }
+}
+.scrollable {
+  position: relative;
+  overflow-y: auto; /* Enable scrolling */
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3b49 #12131b;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #12131b;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #3a3b49;
+  border-radius: 4px;
+}
+
+/* Completely hide scrollbar while keeping scroll functionality */
+.hide-scrollbar {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* IE / Edge */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;                /* Chrome / Safari / Opera */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #6b7280;
+}
+
+.genre-item {
+  outline: none;               /* Remove the default focus outline */
+  caret-color: transparent;     /* Hide the blinking caret */
+}
+
+.genre-item:focus {
+  outline: 2px solid #e4e4f4;   /* Customize focus outline to match the color scheme */
+  caret-color: transparent;     /* Ensures caret stays hidden on focus */
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+
+/* ─────────────────────────── VANTA+ micro-animations ───────────────────────────
+   Semua hanya memakai transform / opacity / background agar tetap mulus di HP. */
+
+/* Kilau logam yang menyapu logo. --logo diisi oleh <Logo /> */
+.v-shine { position: relative; display: block; }
+.v-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat;
+  mask: var(--logo) center / 100% 100% no-repeat;
+  animation: vShine 6s var(--motion-ease-out) infinite;
+}
+@keyframes vShine { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -60% 0; } }
+
+/* Skeleton berkilau pengganti pulse */
+.v-skeleton {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(228,228,244,.09) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: vSkeleton 1.5s ease-in-out infinite;
+}
+@keyframes vSkeleton { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+/* Zoom pelan gambar hero */
+.v-kenburns { animation: vKenburns 9s ease-out both; will-change: transform; }
+@keyframes vKenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
+
+/* Teks & tombol muncul bertahap: atur urutan lewat --i */
+.v-rise { animation: vRise .6s var(--motion-ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes vRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Ikon memantul saat disimpan */
+.v-pop { animation: vPop .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes vPop { 0% { transform: scale(.5); } 100% { transform: scale(1); } }
+
+.v-pop-in { animation: vPopIn .28s var(--motion-ease-out) both; }
+@keyframes vPopIn { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+
+/* Getar kecil saat login gagal */
+.v-shake { animation: vShake .4s ease-in-out; }
+@keyframes vShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Tombol: terasa ditekan */
+.v-press { transition: transform 180ms var(--motion-ease-out), background-color 180ms, border-color 180ms, color 180ms, opacity 180ms; }
+.v-press:active { transform: scale(.95); }
+
+/* Garis cahaya diagonal di latar login */
+.v-beams {
+  background:
+    linear-gradient(to bottom, transparent 90px, #05060b 340px) 0 0 / 100% 340px no-repeat,
+    linear-gradient(135deg, transparent 49.9%, rgba(150,152,200,.16) 50%, rgba(90,92,140,.07) 58%, transparent 72%) 100% 0 / 100% 340px no-repeat,
+    radial-gradient(60% 30% at 0% 100%, rgba(110,112,170,.28), transparent 70%),
+    #05060b;
+}
+
+/* Baris kartu: berhenti rapi di tiap kartu saat digeser jari */
+@media (hover: none) {
+  .v-snap { scroll-snap-type: x proximity; scroll-padding-left: 1rem; }
+  .v-snap > * { scroll-snap-align: start; }
+}
+
+:focus-visible { outline: 2px solid #e4e4f4; outline-offset: 2px; }
+
+/* Hormati pilihan "kurangi animasi" dari perangkat maupun menu Pengaturan */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,156 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useWatchlist } from '../../context/WatchlistContext';
+import ContentCard from './ContentCard';
+import SEO from '../../pages/Home/SEO';
+import { toDetailPath } from '../../pages/Home/urlUtils';
+import { FaBookmark } from 'react-icons/fa';
+import { BiMoviePlay, BiTv } from 'react-icons/bi';
+
+const GRID_CLASSES = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4 mt-4';
+const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+
+function WatchlistPage() {
+  const navigate = useNavigate();
+  const { user, watchlistItems: items, ready } = useWatchlist();
+  const loading = !ready;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      className="min-h-screen bg-vanta-bg text-white px-4 sm:px-8 pt-0 md:pt-10 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-16"
+    >
+      <SEO title="Daftar Saya" description="Film dan serial TV yang kamu simpan." />
+
+      {/* Mobile-aware sticky top bar */}
+      <div className="sticky top-0 z-40 -mx-4 sm:-mx-8 px-4 sm:px-8 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:pt-0 pb-3 md:pb-0 backdrop-blur-md bg-vanta-bg/85 md:bg-transparent border-b border-white/[0.06] md:border-none mb-4 md:mb-0">
+        <div className="flex items-center gap-3 md:hidden">
+          <h1 className="text-2xl font-bold tracking-tight">Daftar Saya</h1>
+        </div>
+      </div>
+
+      {/* Desktop heading */}
+      <div className="hidden md:flex items-center gap-3 mb-6">
+        <h1 className="text-3xl font-bold tracking-tight">Daftar Saya</h1>
+      </div>
+
+      {/* Not logged in */}
+      {!loading && !user && (
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-md w-full mx-auto px-6 text-center"
+          >
+            <div className="flex justify-center mb-8">
+              <div className="relative">
+                <div className="w-16 h-16 rounded-2xl bg-vanta/10 border border-vanta/20 flex items-center justify-center">
+                  <FaBookmark className="text-vanta text-xl" />
+                </div>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-white mb-3 tracking-tight">Masuk untuk memakai Daftar Saya</h2>
+            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+              Simpan judul yang ingin kamu tonton. Daftarmu tersedia di semua perangkat.
+            </p>
+            <button
+              onClick={() => window.dispatchEvent(new Event('openAuthModal'))}
+              className="inline-flex items-center gap-2 bg-vanta hover:bg-white text-vanta-ink font-semibold px-10 h-[52px] rounded-2xl text-base active:scale-95 transition-all"
+            >
+              Masuk
+            </button>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Loading */}
+      {user && loading && (
+        <div className="flex justify-center items-center min-h-[60vh]">
+          <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+        </div>
+      )}
+
+      {/* Empty watchlist */}
+      {user && !loading && items.length === 0 && (
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-lg w-full mx-auto px-6"
+          >
+            <div className="text-center mb-10">
+              <h2 className="text-2xl font-bold text-white mb-3 tracking-tight">Daftarmu masih kosong</h2>
+              <p className="text-gray-400 text-[15px] leading-relaxed max-w-sm mx-auto">
+                Buka film atau serial, lalu ketuk ikon{' '}
+                <span className="text-vanta inline-flex items-center gap-1">
+                  <FaBookmark className="text-[11px]" /> simpan
+                </span>{' '}
+                untuk menaruhnya di sini.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => navigate('/movies')}
+                className="group flex items-center justify-center gap-2.5 bg-vanta hover:bg-white text-vanta-ink font-semibold px-6 h-[52px] rounded-2xl active:scale-95 transition-colors duration-200 text-sm"
+              >
+                <BiMoviePlay className="text-base" />
+                Film
+              </button>
+              <button
+                onClick={() => navigate('/series')}
+                className="group flex items-center justify-center gap-2.5 border border-white/10 hover:border-vanta/30 bg-white/[0.03] hover:bg-vanta/5 text-gray-300 hover:text-white font-medium px-6 h-[52px] rounded-2xl active:scale-95 transition-all duration-200 text-sm"
+              >
+                <BiTv className="text-base text-gray-400 group-hover:text-vanta transition-colors" />
+                Serial TV
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {user && items.length > 0 && (
+        <motion.div layout className={GRID_CLASSES}>
+          <AnimatePresence mode="popLayout">
+            {items.map((item, index) => (
+              <motion.div
+                key={item.id}
+                layout
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
+                transition={{
+                  duration: 0.3,
+                  ease: [0.22, 1, 0.36, 1],
+                  delay: Math.min(index, 20) * 0.03,
+                }}
+              >
+                <ContentCard
+                  title={item.title}
+                  poster={item.poster_path ? `${IMAGE_BASE_URL}${item.poster_path}` : '/placeholder.svg'}
+                  rating={item.vote_average}
+                  releaseDate={item.release_date || item.addedAt}
+                  onClick={() => {
+                    navigate(toDetailPath(item.type, item.mediaId, item.title), { state: { from: '/watchlist' } });
+                  }}
+                  mediaId={item.mediaId}
+                  mediaType={item.type}
+                  posterPath={item.poster_path}
+                  voteAverage={item.vote_average}
+                  isWatchlistPage={true}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
+
+export default WatchlistPage;

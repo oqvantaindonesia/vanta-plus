@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Roboto:wght@400;500;700;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
+  <script>
+    function onTurnstileLoad() {
+      window._turnstileReady = true;
+      window.dispatchEvent(new Event('turnstile-ready'));
+    }
+  </script>
+
+  <!-- Web App / PWA -->
+  <meta name="theme-color" content="#05060b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vanta+" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Primary SEO -->
+  <title>Vanta+ — Streaming Film &amp; Serial TV</title>
+  <meta name="description"
+    content="Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="keywords" content="Vanta+, streaming film, serial TV, film trending" />
+  <meta name="author" content="Vanta+" />
+  <meta name="application-name" content="Vanta+" />
+  <link rel="canonical" href="https://vanta-plus.example/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vanta+" />
+  <meta property="og:url" content="https://vanta-plus.example/" />
+  <meta property="og:title" content="Vanta+ — Streaming Film &amp; Serial TV" />
+  <meta property="og:description"
+    content="Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+." />
+  <meta property="og:image" content="https://vanta-plus.example/vanta-og.jpg" />
+  <meta property="og:image:alt" content="Vanta+ — Streaming Film &amp; Serial TV" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="id_ID" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vanta+ — Streaming Film &amp; Serial TV" />
+  <meta name="twitter:description"
+    content="Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+." />
+  <meta name="twitter:image" content="https://vanta-plus.example/vanta-og.jpg" />
+  <meta name="twitter:image:alt" content="Vanta+ — Streaming Film &amp; Serial TV" />
+
+  <!-- JSON-LD: WebSite schema with Sitelinks Searchbox -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://vanta-plus.example/#website",
+      "name": "Vanta+",
+      "alternateName": "Vanta Plus",
+      "url": "https://vanta-plus.example/",
+      "description": "Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+.",
+      "inLanguage": "id-ID",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://vanta-plus.example/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+  <!-- JSON-LD: Organization (Brand Entity) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": "https://vanta-plus.example/#organization",
+      "name": "Vanta+",
+      "alternateName": "Vanta Plus",
+      "url": "https://vanta-plus.example/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vanta-plus.example/icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "description": "Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+.",
+      "sameAs": [
+        "https://vanta-plus.example"
+      ]
+    }
+    </script>
+
+  <!-- JSON-LD: WebApplication (Product Entity) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "@id": "https://vanta-plus.example/#webapp",
+      "name": "Vanta+",
+      "alternateName": "Vanta Plus",
+      "url": "https://vanta-plus.example/",
+      "applicationCategory": "EntertainmentApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Jelajahi film dan serial TV yang sedang trending, cari berdasarkan genre, dan simpan ke daftarmu di Vanta+.",
+      "screenshot": "https://vanta-plus.example/vanta-og.jpg",
+      "featureList": "Film, Serial TV, Pencarian, Genre, Daftar Saya, Riwayat Tontonan",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@id": "https://vanta-plus.example/#organization"
+      }
+    }
+    </script>
+
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
